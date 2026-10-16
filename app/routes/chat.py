@@ -45,7 +45,10 @@ async def chat(payload: UserMessage):
                 f"O ponto de atendimento mais próximo é:  "
                 f"\n{nearest['nome_cto']}  "
                 f"(a {nearest['distancia_m']} metros).  "
-                f"\nViabilidade de atendimento: {nearest['viabilidade']}."
+                f"\nViabilidade de atendimento: {nearest['viabilidade']}.  "
+                f"\nRota gerada: [(LINK)]({nearest['rota']})  "
+                f"\nCoordenada CTO: {nearest['coordenada_cto']}"
+
             )
 
             # salva resposta do agente

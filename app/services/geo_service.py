@@ -27,9 +27,6 @@ def haversine(lat1, lon1, lat2, lon2):
     return R * c
 
 async def get_google_route_distance(lat1, lon1, lat2, lon2):
-    """
-    Consulta a Distance Matrix API do Google para obter a distância real.
-    """
     origins = f"{lat1},{lon1}"
     destinations = f"{lat2},{lon2}"
 
@@ -37,7 +34,7 @@ async def get_google_route_distance(lat1, lon1, lat2, lon2):
         f"https://maps.googleapis.com/maps/api/distancematrix/json"
         f"?origins={origins}"
         f"&destinations={destinations}"
-        f"&mode=driving"
+        f"&mode=walking"
         f"&key={GOOGLE_MAPS_API_KEY}"
     )
     
@@ -46,7 +43,6 @@ async def get_google_route_distance(lat1, lon1, lat2, lon2):
             response = await client.get(url, timeout=10.0)
             data = response.json()
             
-            # DEBUG: Ver o status principal da requisição
             if data.get("status") != "OK":
                 print(f"ERRO API GOOGLE: {data.get('status')} - {data.get('error_message', 'Sem mensagem')}")
                 return None
@@ -70,7 +66,8 @@ async def get_google_route_distance(lat1, lon1, lat2, lon2):
 
     except Exception as e:
         print(f"Erro inesperado ao consultar Google Maps: {e}")
-    
+
+
     return None
     
 async def get_nearest_service_point(user_lat, user_lon):
@@ -81,6 +78,7 @@ async def get_nearest_service_point(user_lat, user_lon):
 
     # 1. Filtro rápido (Linha reta)
     candidates = []
+
     for ponto in pontos:
         dist_air = haversine(user_lat, user_lon, float(ponto["latitude"]), float(ponto["longitude"]))
         candidates.append({"ponto": ponto, "dist_air": dist_air})
@@ -106,11 +104,31 @@ async def get_nearest_service_point(user_lat, user_lon):
                 best_ponto = p
         else:
             # Caso o Google falhe, opcionalmente use a linha reta para não travar o chat
-            print(f"Pulando ponto {p.get('nome_cto')} devido a erro na API do Google.")
+            print(f"Pulando ponto {p.get('nome_cto')} devido a erro na API do Google.") 
+    
+    #calculo de margem de segurança
+    distancia_rua = min_real_dist * 1.15
+    distancia_final = distancia_rua + 20 #reserva de 20 metros
 
+    link_mapa = f"https://www.google.com/maps/dir/?api=1&origin={user_lat},{user_lon}&destination={best_ponto['latitude']},{best_ponto['longitude']}&travelmode=walking"
+    
+    comparacao_linha_reta = haversine(user_lat, user_lon, float(best_ponto["latitude"]), float(best_ponto["longitude"]))*1000
 
+    print(f"Comparação Linha Reta: {comparacao_linha_reta:.1f} m | Distância Real: {min_real_dist:.1f} m")
+
+    if comparacao_linha_reta*2 < min_real_dist or comparacao_linha_reta > min_real_dist: 
+        return {
+            "nome_cto": best_ponto["nome_cto"],
+            "distancia_m": round(comparacao_linha_reta, 1),
+            "viabilidade": "Necessário verificar com o setor responsável (Não foi possível traçar uma rota clara)",
+            "rota": link_mapa,
+            "coordenada_cto": f"{best_ponto['latitude']}, {best_ponto['longitude']}"
+        }
+    
     return {
         "nome_cto": best_ponto["nome_cto"],
-        "distancia_m": round(min_real_dist, 1),
-        "viabilidade": "Alta" if min_real_dist < 150 else "Média" if min_real_dist < 300 else "Baixa"
+        "distancia_m": round(distancia_final, 1),
+        "viabilidade": "Alta" if distancia_final < 150 else "Verificar se há postes (padrão: postes a cada 60 metros)" if distancia_final < 300 else "Necessário verificar com o setor responsável",
+        "rota": link_mapa,
+        "coordenada_cto": f"{best_ponto['latitude']}, {best_ponto['longitude']}"
     }
