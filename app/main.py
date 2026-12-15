@@ -1,5 +1,6 @@
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status, Depends
+from pydantic import BaseModel, EmailStr
 from fastapi.middleware.cors import CORSMiddleware
 import httpx
 from routes import state
@@ -9,6 +10,11 @@ import uvicorn
 import os
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from database.connection import get_db
+
 
 app = FastAPI()
 load_dotenv()
@@ -16,6 +22,14 @@ load_dotenv()
 executor = ThreadPoolExecutor(max_workers=1)
 
 WEBHOOK_URL = os.getenv("GEO_API_URL")
+
+@app.get("/database-check")
+def database_check(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+
+    return {
+        "message": "Conexão com PostgreSQL realizada com sucesso!"
+    }
 
 def background_warmup():
     try:
