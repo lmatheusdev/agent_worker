@@ -1,33 +1,47 @@
-# from dotenv import load_dotenv
-# import os
-# from datetime import datetime, timedelta
-# import bcrypt
-# from jose import JWTError, jwt
+from dotenv import load_dotenv
+import os
 
-# load_dotenv()
+from datetime import datetime, timedelta, timezone
 
-# SECRET_KEY = os.getenv("SECRET_KEY")
-# ALGORITHM = "HS256"
-# ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 8  
+import bcrypt
+from jose import jwt
 
+load_dotenv()
 
-# def verify_password(plain_password: str, hashed_password: str) -> bool:
-#     """Verifica se a senha em texto plano corresponde ao hash informado."""
-#     password_bytes = plain_password.encode("utf-8")
-#     hash_bytes = hashed_password.encode("utf-8")
-#     return bcrypt.checkpw(password_bytes, hash_bytes)
+SECRET_KEY = os.getenv("SECRET_KEY")
 
-# def get_password_hash(password: str) -> str:
-#     """Gera o salt e cria o hash bcrypt da senha."""
-#     password_bytes = password.encode("utf-8")
-#     salt = bcrypt.gensalt()
-#     hashed = bcrypt.hashpw(password_bytes, salt)
-#     return hashed.decode("utf-8")
+if not SECRET_KEY:
+    raise ValueError("SECRET_KEY não configurada.")
+
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 8  
 
 
-# def create_access_token(data: dict) -> str:
-#     """Cria o JWT de acesso com tempo de expiração."""
-#     to_encode = data.copy()
-#     expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-#     to_encode.update({"exp": expire})
-#     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Verifica se a senha em texto plano corresponde ao hash informado."""
+    password_bytes = plain_password.encode("utf-8")
+    hash_bytes = hashed_password.encode("utf-8")
+    return bcrypt.checkpw(password_bytes, hash_bytes)
+
+def get_password_hash(password: str) -> str:
+    """Gera o salt e cria o hash bcrypt da senha."""
+    password_bytes = password.encode("utf-8")
+    salt = bcrypt.gensalt()
+    hashed = bcrypt.hashpw(password_bytes, salt)
+    return hashed.decode("utf-8")
+
+
+def create_access_token(data: dict) -> str:
+    to_encode = data.copy()
+
+    expire = datetime.now(timezone.utc) + timedelta(
+        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+    )
+
+    to_encode.update({"exp": expire})
+
+    return jwt.encode(
+        to_encode,
+        SECRET_KEY,
+        algorithm=ALGORITHM
+    )

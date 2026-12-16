@@ -13,10 +13,12 @@ from concurrent.futures import ThreadPoolExecutor
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from database.connection import get_db
+from database.connection import get_db, Base, engine
+from models import colaborador
 
 
 app = FastAPI()
+Base.metadata.create_all(bind=engine)
 load_dotenv()
 
 executor = ThreadPoolExecutor(max_workers=1)
