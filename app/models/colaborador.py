@@ -20,12 +20,12 @@ class Colaborador(Base):
         nullable=False
     )
 
-    email: Mapped[str] = mapped_column(
-        String(255),
-        unique=True,
-        index=True,
-        nullable=False
-    )
+    # email: Mapped[str] = mapped_column(
+    #     String(255),
+    #     unique=True,
+    #     index=True,
+    #     nullable=False
+    # )
 
     senha_hash: Mapped[str] = mapped_column(
         String(255),
