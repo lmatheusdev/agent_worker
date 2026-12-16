@@ -1,0 +1,13 @@
+database==0.6.0
+fastapi==0.161.0
+httpx==0.28.1
+langchain-community==0.4.2
+langchain-google-genai==4.4.2
+langchain-huggingface==1.2.0
+langchain-text-splitters==1.1.3
+pydantic==2.14.1
+python-dotenv==1.2.4
+routes==2.5.1
+services==0.1.1
+SQLAlchemy==2.1.6
+uvicorn==0.54.0
