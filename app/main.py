@@ -10,11 +10,11 @@ import uvicorn
 import os
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
 from database.connection import get_db, Base, engine
-from models import colaborador
+from models.colaborador import Colaborador
 
 
 app = FastAPI()
@@ -27,10 +27,17 @@ WEBHOOK_URL = os.getenv("GEO_API_URL")
 
 @app.get("/database-check")
 def database_check(db: Session = Depends(get_db)):
-    db.execute(text("SELECT 1"))
+    result = db.execute(
+        text("""
+            SELECT
+                current_database(),
+                current_schema()
+        """)
+    ).one()
 
     return {
-        "message": "Conexão com PostgreSQL realizada com sucesso!"
+        "database": result[0],
+        "schema": result[1]
     }
 
 def background_warmup():
