@@ -12,6 +12,7 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
+from routes.auth import router as auth_router
 
 from database.connection import get_db, Base, engine
 from models.colaborador import Colaborador
@@ -85,6 +86,7 @@ app.add_middleware(
 
 app.include_router(chat_router, prefix="/api")
 app.include_router(webhook_router, prefix="/webhook")
+app.include_router(auth_router, prefix="/api")
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
